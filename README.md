@@ -72,6 +72,12 @@ bypass:
 
 `endpoint` is required and must exactly match an existing proxy name. Endpoint names must be unique;
 each TURN instance needs its own local listen address matching its proxy's server and port.
+To authorize with a VK account, append `-vk-token VK_API_ACCESS_TOKEN` to that helper's `config`.
+The token is optional: without it, authorization remains anonymous. The existing call link is
+still required; token authorization reads its TURN parameters without creating a new call.
+Use a full VK API access token, not a silent token. An invalid token fails authorization without
+falling back to anonymous access. Treat the subscription as a secret when it contains a token;
+do not share an account token between users or publish it in a public subscription.
 All names in `bypass` are excluded when evaluating ordinary proxy availability. Unsupported helper
 types are not started. TURN candidates start after the first failed ordinary check and are confirmed
 after the second. Before confirmation, ordinary recovery cancels startup immediately; after confirmation,

@@ -14,6 +14,7 @@ type freeTurnLegacyConfig struct {
 	Listen         string
 	VKLink         string
 	VKLinks        string
+	VKToken        string
 	YandexLink     string
 	PeerAddr       string
 	NumStreams     int
@@ -62,6 +63,7 @@ type freeTurnProxyJSON struct {
 
 type freeTurnVKJSON struct {
 	Links          []string `json:"links"`
+	Token          string   `json:"token,omitempty"`
 	StreamsPerCred int      `json:"streamsPerCred"`
 	ManualCaptcha  bool     `json:"manualCaptcha"`
 	Platform       string   `json:"platform"`
@@ -159,6 +161,7 @@ func freeTurnConfigJSONFromLegacyArgs(args []string, hwid string) (string, error
 		},
 		VK: freeTurnVKJSON{
 			Links:          links,
+			Token:          strings.TrimSpace(cfg.VKToken),
 			StreamsPerCred: cfg.StreamsPerCred,
 			ManualCaptcha:  cfg.ManualCaptcha,
 			Platform:       "mobile",
@@ -201,6 +204,7 @@ func parseFreeTurnLegacyConfig(args []string) (freeTurnLegacyConfig, error) {
 	flags.StringVar(&cfg.Listen, "listen", cfg.Listen, "")
 	flags.StringVar(&cfg.VKLink, "vk-link", cfg.VKLink, "")
 	flags.StringVar(&cfg.VKLinks, "links", cfg.VKLinks, "")
+	flags.StringVar(&cfg.VKToken, "vk-token", cfg.VKToken, "")
 	flags.StringVar(&cfg.YandexLink, "yandex-link", cfg.YandexLink, "")
 	flags.StringVar(&cfg.PeerAddr, "peer", cfg.PeerAddr, "")
 	flags.IntVar(&cfg.NumStreams, "n", cfg.NumStreams, "")
@@ -224,13 +228,30 @@ func parseFreeTurnLegacyConfig(args []string) (freeTurnLegacyConfig, error) {
 		return freeTurnLegacyConfig{}, err
 	}
 	if flags.NArg() > 0 {
-		return freeTurnLegacyConfig{}, fmt.Errorf("unsupported positional arguments: %s", strings.Join(flags.Args(), " "))
+		return freeTurnLegacyConfig{}, fmt.Errorf("unsupported positional arguments")
 	}
 	if cfg.WrapMode && cfg.WrapKeyHex == "" {
 		return freeTurnLegacyConfig{}, fmt.Errorf("-wrap requires -wrap-key")
 	}
 
 	return cfg, nil
+}
+
+func freeTurnLogArgs(args []string) string {
+	redacted := append([]string(nil), args...)
+	for i := 0; i < len(redacted); i++ {
+		name, _, inline := strings.Cut(strings.TrimPrefix(redacted[i], "-"), "=")
+		if strings.TrimPrefix(name, "-") != "vk-token" {
+			continue
+		}
+		if inline {
+			redacted[i] = strings.SplitN(redacted[i], "=", 2)[0] + "=<redacted>"
+		} else if i+1 < len(redacted) {
+			i++
+			redacted[i] = "<redacted>"
+		}
+	}
+	return strings.Join(redacted, " ")
 }
 
 func splitCSV(value string) []string {

@@ -198,7 +198,7 @@ func startVkTurn(args C.c_string) {
 		freeturn.SetStateDir(filepath.Join(cacheDir, "freeturn"))
 	}
 
-	log.Infoln("[VK_TURN] starting free-turn-proxy: %s", strings.Join(parsedArgs, " "))
+	log.Infoln("[VK_TURN] starting free-turn-proxy: %s", freeTurnLogArgs(parsedArgs))
 
 	if err := freeturn.Restart(configJSON, 0); err != nil {
 		log.Warnln("[VK_TURN] free-turn-proxy start failed: %s", err.Error())
